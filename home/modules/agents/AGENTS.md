@@ -12,5 +12,8 @@ workflow, and conventions.
   repository issue tracker for requested durable, tracked work. Do not create
   a Tatr issue just to assign priority to a session todo.
 - Stop helper processes by recorded PID. Never use broad process matching.
+- Delete with `rm` on literal absolute paths only: no shell variables, globs,
+  `~`, `..` or command substitution in a target. Recursive deletes stay under
+  `/tmp/claude-1000/` or inside the project. A hook denies anything else.
 - Never kill a tmux server. Target only owned panes, windows, or sessions.
 - For commands give me `fish` based commands.
