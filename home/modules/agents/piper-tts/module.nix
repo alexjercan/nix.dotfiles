@@ -83,7 +83,7 @@ in {
         Type = "simple";
         ExecStart = lib.escapeShellArgs [
           (lib.getExe pkgs.python3)
-          (toString ./server.py)
+          "${./server.py}"
           "--host"
           cfg.host
           "--port"
