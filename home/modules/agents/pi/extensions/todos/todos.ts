@@ -357,7 +357,7 @@ export default function (pi: ExtensionAPI) {
 		queueRule,
 		"For non-trivial actionable requests, use todo_plan to record a plan before implementation. Group distinct outcomes into parents and independently verifiable steps into subtodos, including relevant verification. If investigation is needed, plan that first and refine after inspecting the code. Small requests can use one todo_add. Do not create todos for chat or questions needing only a direct answer.",
 		"Use todo_list to review existing work and avoid duplicate plans. Reuse open todos for follow-up work, refine the plan as facts change, and keep optional improvements separate from requested work.",
-		"Update todos as work progresses. A subagent result alone does not close a todo. " +
+		"Update todos as work progresses. " +
 			"Close todos only when the work is done. Delete todos that are dropped or replaced, and add new todos for replacement work. " +
 			"Todos have no priority; do not create a Tatr issue just to prioritize a todo.",
 		"When asked to review open todos, first decide whether useful progress is possible. Continue with an actionable step if it is. Otherwise call todo_stop with the reason (for example a blocker, pending answer, or background job). Leave unfinished todos open; never close them just to stop. todo_stop stops only this activity's todo reminders, not the session or other integrations. Reviews are silent: do not narrate the decision. After todo_stop, end without another response if the user already has an answer; only report new blockers or errors that need attention.",
@@ -586,8 +586,7 @@ export default function (pi: ExtensionAPI) {
 
 	// Record messages, not todos: only the agent can decide what work a message
 	// requires. Extension commands never reach input; messages from other
-	// extensions (for example Telegram) do. Subagent wakes are custom messages
-	// and do not create prompts.
+	// extensions do. Custom-message wakes do not create prompts.
 	pi.on("input", async (event, ctx) => {
 		if (event.text.trim()) {
 			change(ctx, (next) => {
