@@ -28,6 +28,8 @@ in {
   # with the cursor. Page Up/Down scroll by a page; Home/End jump to the ends.
   # Space closes or reopens a todo, and x deletes a todo with its subtodos.
   # A replacement is a new todo. The ledger follows the branch.
+  # Work follows queue order, including subtodos, unless the user explicitly
+  # changes the order. A newer request does not jump the queue.
   # With open todos, a hidden review asks the agent whether useful progress is
   # possible. The first work tool after a review shows a "Resuming todo work"
   # card; inspecting todo_list alone does not. The card is UI-only and persists.

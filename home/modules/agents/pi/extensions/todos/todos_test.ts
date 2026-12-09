@@ -566,6 +566,28 @@ test("continues at settlement while todos are open", async () => {
 	assert.equal(await pi.emit("agent_before_settle", boundary()), undefined, "all closed, no nudge");
 });
 
+test("the review selects the earliest unfinished step in tree order, not the newest request", async () => {
+	const pi = fakePi();
+	await pi.tool("todo_add", { title: "Earlier work" });
+	await pi.emit("input", { text: "Do more work later", source: "interactive" });
+	await pi.tool("todo_add", { title: "Later work" });
+	await pi.tool("todo_plan", { parentId: 1, tasks: [{ title: "First step" }, { title: "Second step" }] });
+	const review = async () => {
+		const nudge = await pi.emit("agent_before_settle", boundary());
+		return (nudge?.entries as { content: string }[]).at(-1)!.content;
+	};
+	const first = await review();
+	assert.match(first, /Next in queue: #3\./);
+	assert.match(first, /unless the user explicitly asks to change the order/);
+	assert.match(first, /blocked, call todo_stop rather than skipping it/);
+	await pi.tool("todo_update", { id: 3, status: "closed" });
+	assert.match(await review(), /Next in queue: #4\./);
+	await pi.tool("todo_update", { id: 4, status: "closed" });
+	assert.match(await review(), /Next in queue: #1\./);
+	await pi.tool("todo_update", { id: 1, status: "closed" });
+	assert.match(await review(), /Next in queue: #2\./);
+});
+
 test("does not nudge after an abort, an error, an existing continuation, or a queued message", async () => {
 	const pi = fakePi();
 	await pi.emit("session_start", { reason: "startup" });

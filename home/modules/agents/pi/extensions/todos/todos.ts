@@ -352,7 +352,9 @@ export default function (pi: ExtensionAPI) {
 		return new Text(expanded ? full : theme.fg(context.isError ? "error" : "muted", summary), 0, 0);
 	}
 
+	const queueRule = "Work through the todo_list queue from top to bottom. Finish each earlier todo and its open subtodos before starting a later todo, unless the user explicitly asks to change the order. A newer request is not an override: add new work to the end of the queue. If the next item is blocked, call todo_stop rather than skipping it.";
 	const promptGuidelines = [
+		queueRule,
 		"For non-trivial actionable requests, use todo_plan to record a plan before implementation. Group distinct outcomes into parents and independently verifiable steps into subtodos, including relevant verification. If investigation is needed, plan that first and refine after inspecting the code. Small requests can use one todo_add. Do not create todos for chat or questions needing only a direct answer.",
 		"Use todo_list to review existing work and avoid duplicate plans. Reuse open todos for follow-up work, refine the plan as facts change, and keep optional improvements separate from requested work.",
 		"Update todos as work progresses. A subagent result alone does not close a todo. " +
@@ -371,7 +373,7 @@ export default function (pi: ExtensionAPI) {
 		promptGuidelines,
 		name: "todo_list",
 		label: "Todo list",
-		description: "List all session todos in hierarchy order, including completed items. Set includeRequests to also show recorded user messages. These are not Tatr repository issues.",
+		description: "List the session todo queue in work order, including subtodos and completed items. Set includeRequests to also show recorded user messages. These are not Tatr repository issues.",
 		parameters: Type.Object({ includeRequests: Type.Optional(Type.Boolean({ description: "Include recorded user request history (default false)" })) }),
 		async execute(_id, { includeRequests }) { return result("", includeRequests); },
 		renderCall(_args, theme) { return new Text(theme.fg("toolTitle", "todo_list"), 0, 0); },
@@ -555,8 +557,10 @@ export default function (pi: ExtensionAPI) {
 	pi.on("agent_before_settle", async (event, ctx) => {
 		if (event.outcome !== "completed" || event.continue || event.context.pendingMessages.length > 0) return;
 		if (stopped) return;
-		const open = ledger.tasks.filter(isOpen);
+		const open = treeRows(ledger).filter(({ task }) => isOpen(task));
 		if (open.length === 0) return;
+		const openParents = new Set(open.map(({ task }) => task.parentId));
+		const next = open.find(({ task }) => !openParents.has(task.id))!;
 		const tasks = JSON.stringify(ledger.tasks);
 		if (tasks !== nudgedTasks) nudges = 0;
 		if (nudges >= MAX_STALLED_NUDGES) {
@@ -567,12 +571,13 @@ export default function (pi: ExtensionAPI) {
 		nudgedTasks = tasks;
 		reviewing = true;
 		const content =
-			"Review the open todo plan. First decide: can you make useful progress now? " +
-			"If yes, continue with an actionable step and update completed todos. " +
+			"Review the open todo plan. First decide: can you make useful progress on the next queued todo? " +
+			`${queueRule} Next in queue: #${next.task.id}. ` +
+			"If yes, work on that todo and update completed todos. " +
 			"If no, call todo_stop with the reason. Leave unfinished todos open. " +
 			"This is a silent review: do not announce the review or decision. If stopping, end without another response " +
 			"unless there is a new blocker or error the user needs to know about.\n\n" +
-			treeRows(ledger).filter(({ task }) => isOpen(task)).map(({ task, depth }) => formatTask(task, depth)).join("\n");
+			open.map(({ task, depth }) => formatTask(task, depth)).join("\n");
 		return {
 			entries: [...event.entries, { type: "custom_message" as const, customType: CONTINUE_TYPE, content, display: false }],
 			continue: true,
