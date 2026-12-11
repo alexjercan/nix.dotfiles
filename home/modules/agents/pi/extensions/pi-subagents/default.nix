@@ -1,10 +1,10 @@
 {pkgs}: let
-  version = "0.2.2";
+  version = "0.3.0";
   source = pkgs.fetchFromGitHub {
     owner = "alexjercan";
     repo = "pi-subagents";
     rev = "v${version}";
-    hash = "sha256-ccv13BdwFXgOJRsNBZGBtOVi2eQIFJcsIJXtZK+7/NI=";
+    hash = "sha256-XrDOfhIwuRJ7DkzOX1TUDBTJZXvEss+AnTKnemUiYZU=";
   };
   manifest = pkgs.lib.importJSON (source + "/package.json");
   lock = pkgs.lib.importJSON (source + "/package-lock.json");

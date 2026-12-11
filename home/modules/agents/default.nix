@@ -47,6 +47,7 @@ in {
     skills.sprout = toString ../scripts/skills/sprout;
 
     agentBrowser.enable = true;
+    antigravityCli.enable = true;
     claudeCode.enable = true;
     opencode.enable = true;
 

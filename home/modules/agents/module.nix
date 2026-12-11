@@ -42,6 +42,7 @@ in {
   # upstream agent releases much closer than nixpkgs does.
   imports = [
     ./agent-browser/module.nix
+    ./antigravity-cli/module.nix
     ./claude-code/module.nix
     ./codex/module.nix
     ./kev/module.nix
