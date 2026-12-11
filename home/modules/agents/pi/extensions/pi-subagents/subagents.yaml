@@ -1,0 +1,25 @@
+agents:
+  - harness: claude
+    model: haiku
+    description: Fast Claude model for focused codebase context gathering.
+  - harness: claude
+    model: sonnet
+    description: Balanced Claude model for reviews, research, and small features.
+  - harness: claude
+    model: opus
+    description: High-capability Claude model for complex implementation, research, and verification.
+  - harness: claude
+    model: fable
+    description: Claude Fable model for complex implementation and verification.
+  - harness: pi
+    model: openai-codex/gpt-6-luna
+    description: Fast OpenAI Codex model via Pi for context gathering and small features.
+  - harness: pi
+    model: qwen/Qwen3.5-9B
+    description: Lightweight Qwen model via Pi for simple context gathering.
+  - harness: pi
+    model: openai-codex/gpt-6.2-sol
+    description: High-capability OpenAI Codex model via Pi for implementation and reviews.
+  - harness: agy
+    model: gemini-4-neon
+    description: Gemini 4 Neon via agy for implementation and verification.

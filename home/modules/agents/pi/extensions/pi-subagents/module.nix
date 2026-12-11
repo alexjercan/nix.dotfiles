@@ -36,7 +36,11 @@ in {
     }
 
     (lib.mkIf (cfg.pi.enable && extCfg.enable && extCfg.configFile != null) {
-      home.file.".pi/agent/subagents.yaml".source = extCfg.configFile;
+      home.file = {
+        ".pi/subagents.yaml".source = extCfg.configFile;
+        # The extension reads the global catalog from Pi's agent directory.
+        ".pi/agent/subagents.yaml".source = extCfg.configFile;
+      };
     })
   ]);
 }

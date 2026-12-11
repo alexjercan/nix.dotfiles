@@ -59,6 +59,7 @@ in {
         pi-ask-user.enable = true;
         pi-subagents = {
           enable = true;
+          configFile = ./pi/extensions/pi-subagents/subagents.yaml;
         };
         pi-observational-memory = {
           enable = true;
