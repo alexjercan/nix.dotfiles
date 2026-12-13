@@ -1,7 +1,9 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 const guidance = [
-	"Subagents cannot see or update the parent session's todo queue. Before delegating queued work with subagent_create, use todo_list to identify the relevant todo. Put its ID, objective, relevant context, constraints, and acceptance checks in the child's prompt. Do not copy the whole queue or require the child to create its own todos.",
+	"Subagents cannot see or update the parent session's todo queue. Before delegating queued work with subagent_create, use todo_list to read the todo and its relevant subtodos. Never forward a bare instruction such as 'work on todo X' or assume the child has the parent conversation.",
+	"Write a standalone task brief in the child's prompt. Explain what to change or investigate and why. Include relevant files or paths, prior decisions, and work already done. State what the child owns, what it must leave alone, any constraints, how to verify the result, and what evidence to report.",
+	"Include the todo ID for tracking only. If the child could not do the job with the ID removed, add the missing context before delegating. If a necessary requirement is still unclear, ask the user before assigning the work. Do not copy the whole queue or require the child to create its own todos.",
 	"The parent owns todo updates. Use todo_update to close a todo when the worker report shows its acceptance checks are met. Follow up on partial, unclear, or blocked results instead of automatically closing the todo. If the user asked to review evidence or approve the result first, show the evidence and leave the todo open until the user approves.",
 ].join("\n");
 
