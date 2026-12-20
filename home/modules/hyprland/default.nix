@@ -1,4 +1,10 @@
-{pkgs, ...}: {
+{pkgs, ...}: let
+  copyScreenshotPath = pkgs.writeShellScript "copy-screenshot-path" ''
+    [[ -s "$1" ]] || exit 1
+    exec ${pkgs.wl-clipboard}/bin/wl-copy --type 'text/plain;charset=utf-8' "$1"
+  '';
+  screenshot = mode: "${pkgs.hyprshot}/bin/hyprshot -m ${mode} --output-folder ~/Pictures/Screenshots -- ${copyScreenshotPath}";
+in {
   home.packages = with pkgs; [
     hyprshot
     hyprcursor
@@ -174,9 +180,9 @@
           "$mod SHIFT, W, exec, bash -c \"kill -SIGUSR2 $(pidof waybar)\""
           "$mod,       W, exec, bash -c \"kill -SIGUSR1 $(pidof waybar)\""
 
-          "$mod, S, exec, hyprshot -m window --output-folder ~/Pictures/Screenshots"
-          ", PRINT, exec, hyprshot -m output --output-folder ~/Pictures/Screenshots"
-          "$mod SHIFT, S, exec, hyprshot -m region --output-folder ~/Pictures/Screenshots"
+          "$mod, S, exec, ${screenshot "window"}"
+          ", PRINT, exec, ${screenshot "output"}"
+          "$mod SHIFT, S, exec, ${screenshot "region"}"
 
           # Push-to-talk: relay Caps_Lock to Discord's window so its in-app PTT
           # keybind fires (Wayland blocks the global keygrab Discord would

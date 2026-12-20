@@ -4,6 +4,12 @@
   ...
 }: let
   cfg = config.xsession.windowManager.i3;
+  screenshot = pkgs.writeShellScript "i3-screenshot" ''
+    dir="$HOME/Pictures/Screenshots"
+    mkdir -p -- "$dir" || exit
+    exec ${pkgs.scrot}/bin/scrot "$@" --file "$dir/%Y%m%d_%H%M%S.png" \
+      --exec 'printf %%s "$f" | ${pkgs.xclip}/bin/xclip -selection clipboard -in'
+  '';
 in {
   xsession.windowManager.i3 = {
     enable = true;
@@ -97,8 +103,8 @@ in {
         "${cfg.config.modifier}+Shift+p" = "restart";
         "${cfg.config.modifier}+Shift+Escape" = "exec ${pkgs.i3}/bin/i3-nagbar -t warning -m 'You pressed the exit shortcut. Do you really want to exit i3? This will end your X session.' -B 'Yes, exit i3' 'i3-msg exit'";
 
-        "Print" = "exec --no-startup-id scrot ~/Pictures/Screenshots/%Y%m%d_%H%M%S.png";
-        "Shift+Print" = "exec --no-startup-id scrot -s ~/Pictures/Screenshots/%Y%m%d_%H%M%S.png";
+        "Print" = "exec --no-startup-id ${screenshot}";
+        "Shift+Print" = "exec --no-startup-id ${screenshot} --select";
 
         "${cfg.config.modifier}+b" = "exec firefox";
         "${cfg.config.modifier}+e" = "exec pcmanfm";
