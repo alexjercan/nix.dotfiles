@@ -1,0 +1,90 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Whisper API",
+    "version": "1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Check whether the service is ready",
+        "responses": {
+          "200": {
+            "description": "All configured models are loaded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": {
+                    "status": {"type": "string", "enum": ["ok"]}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/inference": {
+      "post": {
+        "summary": "Transcribe an audio file",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {"$ref": "#/components/schemas/TranscriptionRequest"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transcript in the requested format.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["text"],
+                  "properties": {"text": {"type": "string"}}
+                }
+              },
+              "text/plain": {"schema": {"type": "string"}}
+            }
+          },
+          "400": {"description": "Invalid form fields or unreadable audio."},
+          "413": {"description": "The request exceeds 100 MiB or the audio exceeds 30 minutes."},
+          "500": {"description": "Transcription failed."},
+          "504": {"description": "Audio decoding timed out."}
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TranscriptionRequest": {
+        "type": "object",
+        "required": ["file"],
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "Audio file to transcribe."
+          },
+          "model": {
+            "type": "string",
+            "description": "Model ID. Omit it to use the server default."
+          },
+          "language": {
+            "type": "string",
+            "description": "Language code such as en or ro. Use auto for detection."
+          },
+          "response_format": {
+            "type": "string",
+            "enum": ["json", "text"],
+            "default": "json"
+          }
+        }
+      }
+    }
+  }
+}

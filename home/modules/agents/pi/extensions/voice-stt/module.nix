@@ -9,11 +9,7 @@
   whisperCfg = extCfg.localWhisper;
   self = import ./. {inherit pkgs;};
   json = pkgs.formats.json {};
-  whisperModel = pkgs.fetchurl {
-    name = "ggml-large-v3-turbo-q5_0.bin";
-    url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin";
-    hash = "sha256-OUIhcJzVrR9AxG5gMcphvOiJMebgiMGIKUxtWlX/p+I=";
-  };
+  whisperModels = import ../../../whisper-cpp/models.nix {inherit pkgs;};
   managedProvider = {
     type = "openai-compatible";
     endpoint = "http://${whisperCfg.host}:${toString whisperCfg.port}/inference";
@@ -60,7 +56,7 @@ in {
 
       model = lib.mkOption {
         type = lib.types.package;
-        default = whisperModel;
+        default = whisperModels.whisper-1;
         description = "Pinned whisper.cpp GGML model.";
       };
 

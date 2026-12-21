@@ -5,11 +5,22 @@
   ...
 }: let
   cfg = config.services.whisper-cpp;
-  model = pkgs.fetchurl {
-    name = "ggml-large-v3-turbo-q5_0.bin";
-    url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin";
-    hash = "sha256-OUIhcJzVrR9AxG5gMcphvOiJMebgiMGIKUxtWlX/p+I=";
-  };
+  catalog = import ./models.nix {inherit pkgs;};
+  models = pkgs.writeText "whisper-models.json" (builtins.toJSON (map (id: {
+      inherit id;
+      path = toString catalog.${id};
+    })
+    cfg.models));
+  python = pkgs.python3.withPackages (ps: [ps.flask ps.swagger-ui-bundle ps.waitress]);
+  binding =
+    pkgs.runCommandCC "whisper-binding" {
+      nativeBuildInputs = [pkgs.pkg-config];
+      buildInputs = [cfg.package];
+    } ''
+      mkdir -p "$out/lib"
+      cc -shared -fPIC -Wall -Wextra $(pkg-config --cflags whisper) ${./whisper.c} \
+        -o "$out/lib/libwhisper-binding.so" $(pkg-config --libs whisper)
+    '';
 in {
   options.services.whisper-cpp = {
     enable = lib.mkEnableOption "whisper.cpp HTTP server";
@@ -18,13 +29,13 @@ in {
       type = lib.types.package;
       default = pkgs.whisper-cpp-vulkan;
       defaultText = lib.literalExpression "pkgs.whisper-cpp-vulkan";
-      description = "Package that provides whisper-server.";
+      description = "Package that provides the Whisper library and its compute backend.";
     };
 
-    model = lib.mkOption {
-      type = lib.types.package;
-      default = model;
-      description = "Whisper GGML model.";
+    models = lib.mkOption {
+      type = lib.types.nonEmptyListOf (lib.types.enum (builtins.attrNames catalog));
+      default = ["whisper-1"];
+      description = "Whisper model IDs to load. The first is used when a request omits the model.";
     };
 
     host = lib.mkOption {
@@ -44,12 +55,6 @@ in {
       default = "auto";
       description = "Default transcription language.";
     };
-
-    extraArgs = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
-      default = [];
-      description = "Extra arguments passed to whisper-server.";
-    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -61,22 +66,25 @@ in {
       };
       Service = {
         Type = "simple";
-        ExecStart = lib.escapeShellArgs (
-          [
-            (lib.getExe' cfg.package "whisper-server")
-            "--model"
-            (toString cfg.model)
-            "--host"
-            cfg.host
-            "--port"
-            (toString cfg.port)
-            "--inference-path"
-            "/inference"
-            "--language"
-            cfg.language
-          ]
-          ++ cfg.extraArgs
-        );
+        ExecStart = lib.escapeShellArgs [
+          (lib.getExe python)
+          "-u"
+          "${./server.py}"
+          "--models"
+          (toString models)
+          "--docs"
+          "${./docs}"
+          "--library"
+          "${binding}/lib/libwhisper-binding.so"
+          "--ffmpeg"
+          (lib.getExe' pkgs.ffmpeg-headless "ffmpeg")
+          "--host"
+          cfg.host
+          "--port"
+          (toString cfg.port)
+          "--language"
+          cfg.language
+        ];
         Restart = "on-failure";
         RestartSec = 5;
         RuntimeDirectory = "whisper-cpp";

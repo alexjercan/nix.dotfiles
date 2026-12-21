@@ -36,6 +36,7 @@ in {
       enable = true;
       host = "0.0.0.0";
       port = 10301;
+      models = ["whisper-1" "whisper-turbo-q8"];
     };
   };
 
@@ -111,6 +112,11 @@ in {
               model = "whisper-1";
               language = "auto";
               apiKeyEnv = "";
+            };
+            profile = "whisper-1";
+            profiles = {
+              whisper-1 = {};
+              whisper-turbo-q8.provider.model = "whisper-turbo-q8";
             };
           };
         };
