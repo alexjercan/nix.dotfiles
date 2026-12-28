@@ -157,6 +157,10 @@ in {
             critical_cpu = 90;
           }
           {
+            block = "nvidia_gpu";
+            format = " GPU $utilization.eng(w:2) ";
+          }
+          {
             block = "disk_space";
             info_type = "available";
             alert_unit = "GB";
