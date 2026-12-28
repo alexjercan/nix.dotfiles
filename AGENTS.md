@@ -15,6 +15,9 @@ Global `~/AGENTS.md` applies. This file defines project-specific instructions.
   follow-up work.
 - Use Sprout only when the user requests an isolated worktree.
 - Keep task records under `tasks/<id>/`.
+- Use one mail chain for each task. Answer with `mail_reply` on the first mail.
+- Each `work_submit` sends the user a new mail. Finish the review with
+  `send_message` on the committed branch first, then call `work_submit` once.
 - Treat `README.md` and module comments as authoritative documentation.
 - Use local sources before network research.
 
