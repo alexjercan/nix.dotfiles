@@ -50,7 +50,7 @@ in {
     ./opencode/module.nix
     ./pi/module.nix
     ./piper-tts/module.nix
-    ./whisper-cpp/module.nix
+    ./speech-to-text/module.nix
   ];
 
   options.programs.agents = {

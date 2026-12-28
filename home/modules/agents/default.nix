@@ -32,11 +32,12 @@ in {
       host = "0.0.0.0";
       port = 10303;
     };
-    whisper-cpp = {
+    speech-to-text = {
       enable = true;
       host = "0.0.0.0";
       port = 10301;
-      models = ["whisper-1" "whisper-turbo-q8"];
+      models = ["qwen3-asr" "whisper-1" "whisper-turbo-q8"];
+      language = "en";
     };
   };
 
@@ -109,13 +110,14 @@ in {
             provider = {
               type = "openai-compatible";
               endpoint = "http://127.0.0.1:10301/inference";
-              model = "whisper-1";
-              language = "auto";
+              model = "qwen3-asr";
+              language = "en";
               apiKeyEnv = "";
             };
-            profile = "whisper-1";
+            profile = "qwen3-asr";
             profiles = {
-              whisper-1 = {};
+              qwen3-asr = {};
+              whisper-1.provider.model = "whisper-1";
               whisper-turbo-q8.provider.model = "whisper-turbo-q8";
             };
           };

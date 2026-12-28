@@ -23,3 +23,22 @@ int stt_transcribe(struct whisper_context *ctx, const float *samples, int count,
     params.greedy.best_of = 2;
     return whisper_full(ctx, params, samples, count);
 }
+
+struct whisper_vad_context *stt_vad_open(const char *path) {
+    return whisper_vad_init_from_file_with_params(path, whisper_vad_default_context_params());
+}
+
+// Returns 1 if the audio has speech, 0 if not, and -1 after an error.
+int stt_has_speech(struct whisper_vad_context *vad, const float *samples, int count) {
+    if (!whisper_vad_detect_speech(vad, samples, count)) {
+        return -1;
+    }
+    // One frame is 32 ms. A short word has some frames above the threshold,
+    // but a click usually has only one.
+    const float *probs = whisper_vad_probs(vad);
+    int frames = 0;
+    for (int i = 0; i < whisper_vad_n_probs(vad); i++) {
+        frames += probs[i] >= 0.5f;
+    }
+    return frames >= 3;
+}

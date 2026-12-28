@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "Whisper API",
+    "title": "Speech-to-text API",
     "version": "1.0"
   },
   "paths": {
@@ -10,7 +10,7 @@
         "summary": "Check whether the service is ready",
         "responses": {
           "200": {
-            "description": "All configured models are loaded.",
+            "description": "The service accepts requests. A model loads on its first request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -39,7 +39,7 @@
         },
         "responses": {
           "200": {
-            "description": "Transcript in the requested format.",
+            "description": "Transcript in the requested format. The text is empty if the audio has no speech.",
             "content": {
               "application/json": {
                 "schema": {

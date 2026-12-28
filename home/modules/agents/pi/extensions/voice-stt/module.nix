@@ -9,7 +9,7 @@
   whisperCfg = extCfg.localWhisper;
   self = import ./. {inherit pkgs;};
   json = pkgs.formats.json {};
-  whisperModels = import ../../../whisper-cpp/models.nix {inherit pkgs;};
+  whisperModels = import ../../../speech-to-text/models.nix {inherit pkgs;};
   managedProvider = {
     type = "openai-compatible";
     endpoint = "http://${whisperCfg.host}:${toString whisperCfg.port}/inference";
