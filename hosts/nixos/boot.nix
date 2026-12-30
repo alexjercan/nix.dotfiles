@@ -12,4 +12,6 @@
     "vm.dirty_background_bytes" = 64 * 1024 * 1024;
     "vm.dirty_bytes" = 256 * 1024 * 1024;
   };
+
+  hardware.block.scheduler."nvme[0-9]*" = "kyber";
 }
