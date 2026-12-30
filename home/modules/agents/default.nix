@@ -51,6 +51,7 @@ in {
     agentBrowser.enable = true;
     antigravityCli.enable = true;
     claudeCode.enable = true;
+    codex.enable = true;
     opencode.enable = true;
 
     pi = {
