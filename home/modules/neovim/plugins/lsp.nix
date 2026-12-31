@@ -1,5 +1,8 @@
-{...}: {
+{pkgs, ...}: {
   programs.nixvim = {
+    # ols runs `odin` to find the core library. A project shell can override it.
+    extraPackagesAfter = [pkgs.odin];
+
     plugins.fidget.enable = true;
 
     plugins.lsp = {
@@ -28,6 +31,7 @@
 
       servers = {
         clangd.enable = true;
+        ols.enable = true;
         nixd.enable = true;
         pylsp = {
           settings = {
